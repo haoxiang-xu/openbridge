@@ -1,0 +1,165 @@
+{
+  "name": "openbridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OpenBridge: chat rooms where you and your AI agents talk together",
+  "author": {
+    "name": "haoxiang-xu",
+    "email": "haoxiangxu1998@gmail.com"
+  },
+  "license": "Apache-2.0",
+  "main": "public/electron.js",
+  "homepage": "./",
+  "dependencies": {
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^13.5.0",
+    "cross-env": "^7.0.3",
+    "electron-updater": "^6.6.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-scripts": "5.0.1",
+    "web-vitals": "^2.1.4"
+  },
+  "scripts": {
+    "postinstall": "node scripts/patches/patch-macos-keychain.cjs && node scripts/patches/patch-security-dependencies.cjs",
+    "start": "npm run start:electron",
+    "start:web": "cross-env BROWSER=none HOST=127.0.0.1 PORT=2907 react-scripts start",
+    "start:electron": "node ./scripts/start-dev.cjs",
+    "electron:start": "electron .",
+    "version:prepare-build": "node ./scripts/prepare-build-version.cjs",
+    "build": "npm run version:prepare-build && cross-env OPENBRIDGE_VERSION_PREPARED=1 npm run build:web",
+    "build:web": "npm run version:prepare-build && node ./scripts/build-web.cjs",
+    "build:electron": "npm run version:prepare-build && cross-env OPENBRIDGE_VERSION_PREPARED=1 npm run build:web && npm run notices:check && electron-builder --publish never",
+    "build:electron:mac": "npm run version:prepare-build && cross-env OPENBRIDGE_VERSION_PREPARED=1 npm run build:web && npm run notices:check && electron-builder --mac --arm64 --publish never",
+    "build:electron:mac:unsigned": "npm run version:prepare-build && cross-env OPENBRIDGE_VERSION_PREPARED=1 npm run build:web && npm run notices:check && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --arm64 --publish never --config.mac.identity=null",
+    "build:electron:mac:intel": "npm run version:prepare-build && cross-env OPENBRIDGE_VERSION_PREPARED=1 npm run build:web && npm run notices:check && electron-builder --mac --x64 --publish never",
+    "build:electron:win": "npm run version:prepare-build && cross-env OPENBRIDGE_VERSION_PREPARED=1 npm run build:web && npm run notices:check && electron-builder --win --x64 --publish never",
+    "build:electron:win:unsigned": "npm run version:prepare-build && cross-env OPENBRIDGE_VERSION_PREPARED=1 npm run build:web && npm run notices:check && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --win --x64 --publish never --config.win.verifyUpdateCodeSignature=false",
+    "build:electron:linux": "npm run version:prepare-build && cross-env OPENBRIDGE_VERSION_PREPARED=1 npm run build:web && npm run notices:check && electron-builder --linux --x64 --publish never",
+    "notices": "node ./scripts/generate-third-party-notices.cjs",
+    "notices:check": "node ./scripts/generate-third-party-notices.cjs --check",
+    "test": "react-scripts test",
+    "test:frontend": "react-scripts test --watchAll=false",
+    "test:electron": "node node_modules/.bin/jest --env=node --runInBand --silent --moduleFileExtensions js --moduleFileExtensions cjs --moduleFileExtensions json --testMatch=\"**/electron/tests/**/*.test.cjs\"",
+    "test:notices": "node --test scripts/generate-third-party-notices.test.mjs",
+    "test:patches": "node --test scripts/patches/*.test.mjs"
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ]
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "build": {
+    "appId": "com.haoxiangxu.openbridge",
+    "productName": "OpenBridge",
+    "directories": {
+      "output": "dist"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "haoxiang-xu",
+        "repo": "openbridge",
+        "releaseType": "release"
+      }
+    ],
+    "files": [
+      "build/**/*",
+      "electron/**/*",
+      "!electron/tests/**/*",
+      "public/electron.js",
+      "public/preload.js",
+      "public/favicon.ico",
+      "public/icon-win.ico",
+      "public/icon.icns",
+      "public/logo512.png"
+    ],
+    "extraResources": [
+      {
+        "from": "THIRD_PARTY_NOTICES.txt",
+        "to": "THIRD_PARTY_NOTICES.txt"
+      }
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "forceCodeSigning": false,
+      "icon": "public/icon.icns",
+      "artifactName": "${productName}-${version}-macos-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "public/icon-win.ico",
+      "artifactName": "${productName}-${version}-windows-${arch}.${ext}"
+    },
+    "nsis": {
+      "artifactName": "${productName}-${version}-windows-${arch}-setup.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "public/logo512.png",
+      "category": "Utility",
+      "artifactName": "${productName}-${version}-linux-x64.${ext}",
+      "publish": null
+    },
+    "toolsets": {
+      "winCodeSign": "1.1.0"
+    }
+  },
+  "devDependencies": {
+    "@electron-internal/extract-zip": "1.0.6",
+    "electron": "43.8.3",
+    "electron-builder": "26.15.3"
+  },
+  "overrides": {
+    "shell-quote": "1.12.0",
+    "websocket-driver": "0.8.2",
+    "@svgr/webpack": "6.5.1",
+    "resolve-url-loader": "5.0.0",
+    "postcss-selector-parser": "7.1.7",
+    "serialize-javascript": "7.1.3",
+    "app-builder-lib": {
+      "minimatch@^10.2.5": "11.0.10"
+    },
+    "tar@<8": "8.1.2",
+    "@electron/universal": {
+      "minimatch@^9.0.3": "11.0.10"
+    },
+    "http-proxy-agent": "5.0.0",
+    "webpack-dev-server": "5.2.7",
+    "uuid": "11.1.1",
+    "underscore": "1.13.8",
+    "qs": "6.16.1",
+    "sprintf-js": "1.1.3"
+  },
+  "engines": {
+    "node": ">=24.22.1 <25"
+  }
+}
