@@ -10,9 +10,11 @@ const InputActionButtons = ({
   onClear,
   onSend,
   onStop,
-  /* Optional: receives text dictated through local voice input. The mic
-     button renders only when this is given and the host offers voiceAPI. */
-  onVoiceText,
+  /* Optional { onStart, onUpdate, onFinal, controlRef } for live local
+     voice input; controlRef.current() stops a running recording.
+     The mic button renders only when this is given and the host offers
+     voiceAPI. */
+  voiceHandlers,
 }) => {
   const hasText = value.length > 0;
   // During streaming the send button interjects the typed text; it only
@@ -66,8 +68,15 @@ const InputActionButtons = ({
         gap: 10,
       }}
     >
-      {onVoiceText && (
-        <VoiceInputButton color={color} isDark={isDark} onText={onVoiceText} />
+      {voiceHandlers && (
+        <VoiceInputButton
+          color={color}
+          isDark={isDark}
+          onStart={voiceHandlers.onStart}
+          onUpdate={voiceHandlers.onUpdate}
+          onFinal={voiceHandlers.onFinal}
+          controlRef={voiceHandlers.controlRef}
+        />
       )}
       {hasText && (
         <Button
